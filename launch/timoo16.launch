@@ -1,0 +1,14 @@
+<launch>
+    <param name="use_sim_time" value="true" />
+
+    <!-- <rosparam command="load" file="$(find lidar_driver)/launch/params.yaml" /> -->
+	<node name="tm_ros_driver_node" pkg="timoo_ros_driver" type="tm_ros_driver_node" output="screen">
+        <!-- <param name="cfg_path" type="str" value="$(find timoo_perception)/cfgs/$(arg cfg_file_name)"/> -->
+    </node>
+
+	<!-- <group if="$(arg rviz_enable)">
+		<node name="rviz" pkg="rviz" type="rviz" respawn="true"
+				args="-d $(find lidar_driver)/config/display_lidar_points.rviz"/>
+    </group> -->
+
+</launch>
