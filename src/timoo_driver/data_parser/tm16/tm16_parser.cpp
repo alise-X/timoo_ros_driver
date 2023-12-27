@@ -281,7 +281,7 @@ int TM16DataParser::parse(const RawDataPtr raw_data) {
             setFrameEndInfo();
         }
 
-        if (cfg_.cut_angle > 0.0 && ((block->angle() >= cfg_.cut_angle && last_angle_ <= cfg_.cut_angle)  
+        if (cfg_.cut_angle > 0.0 && ((block->angle() >= cfg_.cut_angle && last_angle_ < cfg_.cut_angle)  
                                       || (cfg_.cut_angle <= block->angle() && block->angle() < last_angle_)
                                       || (block->angle() < last_angle_ && last_angle_ < cfg_.cut_angle)
                                     )) {
