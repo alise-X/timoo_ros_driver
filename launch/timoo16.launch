@@ -1,5 +1,5 @@
 <launch>
-    <param name="use_sim_time" value="true" />
+    <param name="use_sim_time" value="false" />
 
     <!-- <rosparam command="load" file="$(find lidar_driver)/launch/params.yaml" /> -->
 	<node name="tm_ros_driver_node" pkg="timoo_ros_driver" type="tm_ros_driver_node" output="screen">

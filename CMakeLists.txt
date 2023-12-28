@@ -40,9 +40,10 @@ include_directories(
   include
   ${catkin_INCLUDE_DIRS}
 )
-
 # Find tm_driver lib
-add_subdirectory(./src/timoo_driver)
+find_package(TimooLidarDriverSDK REQUIRED)
+include_directories(${TimooLidarDriverSDK_INCLUDE_DIRS})
+link_libraries(${TimooLidarDriverSDK_LIBRARIES})
 
 
 # The recommended prefix ensures that target names across packages don't collide
@@ -55,7 +56,7 @@ target_link_libraries(tm_ros_driver_node
   ${catkin_LIBRARIES}
 	${PCL_LIBRARIES}
   ${OpenCV_LIBRARIES}
-  timoo_driver
+  # timoo_driver
 )
 
 

@@ -11,9 +11,9 @@
 #include <string>
 #include <thread>
 
-#include "timoo_driver/common/device_config.h"
-#include "timoo_driver/common/point_type.h"
-#include "timoo_driver/timoo_driver.h"
+#include "common/device_config.h"
+#include "common/point_type.h"
+#include "app/timoo_driver.h"
 #include "ros/init.h"
 
 
