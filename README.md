@@ -1,6 +1,9 @@
 
 # timoo  ROS驱动
 
+#### 依赖
+使用前需参照[TimooLidarDriveSDK](http://192.168.9.120/timoo-software/timoolidardriversdk) 对驱动库进行安装
+
 #### 操作方式
 
 ```bash 
