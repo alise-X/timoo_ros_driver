@@ -4,6 +4,7 @@ project(timoo_ros_driver VERSION 0.0.1 LANGUAGES CXX)
 ## Compile variables
 add_compile_options(-std=c++14)
 set(CMAKE_EXPORT_COMPILE_COMMANDS on)
+set(CMAKE_BUILD_TYPE  Release) # Release, Debug
 
 ## Find catkin macros and libraries
 find_package(catkin REQUIRED COMPONENTS
