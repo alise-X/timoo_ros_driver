@@ -1,4 +1,3 @@
-
 # timoo  ROS驱动
 
 #### 依赖
@@ -7,6 +6,9 @@
 #### 操作方式
 
 ```bash 
+# 修改雷达类型
+打开/src目录下main.cpp, 修改device_config.lidar_type = <雷达类型枚举>; 
+例如base::SensorType::TIMOO1550STD表示1550标准雷达
 # 编译
 catkin_make
 # 激活环境
