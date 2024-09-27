@@ -1,9 +1,21 @@
 # timoo  ROS驱动
 
-#### 依赖
-使用前需参照[TimooLidarDriveSDK](http://192.168.9.120/timoo-software/timoolidardriversdk) 对驱动库进行安装
+#### 1. TimooLidarDriveSDK安装
+```bash 
+(1)安装依赖库
+sudo apt install libpcap-dev
+(2)安装sdk
+sudo dpkg -i package/{xxx.deb}
+(3)sdk调用方法
+如需在其他程序中调用本公司雷达的SDK，请按照以下方法配置并使用
+export CMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH:/opt/timoo_lidar_driver  # 也可以写入~/.bashrc中
 
-#### 操作方式
+# CMakeLists.txt
+find_package(TimooLidarDriverSDK REQUIRED)
+include_directories(${TimooLidarDriverSDK_INCLUDE_DIRS})
+link_libraries(${TimooLidarDriverSDK_LIBRARIES})
+```
+#### 2.ros驱动编译和运行
 
 ```bash 
 # 修改雷达类型
