@@ -14,7 +14,7 @@ catkin_make
 # 激活环境
 source devel/setup.bash
 # 启动驱动
-roslaunch timoo_ros_driver timoo16.launch
+roslaunch timoo_ros_driver timoo.launch
 # 启动rviz
 rviz -f timoo
 ```
