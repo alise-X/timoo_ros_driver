@@ -1,10 +1,26 @@
 cmake_minimum_required(VERSION 3.0.2)
 project(timoo_ros_driver VERSION 0.0.1 LANGUAGES CXX)
 
+#=======================================
+# Custom Point Type (XYZI,XYZIRT)
+#=======================================
+set(POINT_TYPE XYZI)
+
 ## Compile variables
 add_compile_options(-std=c++14)
 set(CMAKE_EXPORT_COMPILE_COMMANDS on)
 set(CMAKE_BUILD_TYPE  Release) # Release, Debug
+
+#========================
+# Point Type Definition
+#========================
+if(${POINT_TYPE} STREQUAL "XYZI")
+  add_definitions(-DPOINT_TYPE_XYZI)
+  message(STATUS "Point type is XYZI")
+elseif(${POINT_TYPE} STREQUAL "XYZIRT")
+  add_definitions(-DPOINT_TYPE_XYZIRT)
+  message(STATUS "Point type is XYZIRT")
+endif()
 
 ## Find catkin macros and libraries
 find_package(catkin REQUIRED COMPONENTS
