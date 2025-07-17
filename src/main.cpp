@@ -123,48 +123,37 @@ int main(int argc, char **argv) {
         #endif
     };
 
-    auto PubFunction1 = [imu_pub_](base::TimooIMUPtr imu_data) {
+    auto PubFunction_imu = [imu_pub_](base::TimooIMUPtr imu_data) {
         // 从传感器获取数据 - 这里用伪代码表示
         // 实际应用中需要替换为您的实际数据读取代码
         uint32_t time = imu_data->time;
-        int16_t Accel_x = imu_data->Accel_x;
-        int16_t Accel_y = imu_data->Accel_y;
-        int16_t Accel_z = imu_data->Accel_z;
-        int16_t Gyro_x = imu_data->Gyro_x;
-        int16_t Gyro_y = imu_data->Gyro_y;
-        int16_t Gyro_z = imu_data->Gyro_z;
-        
-        std::cout << "Accel_x == " << Accel_x << std::endl;
-        std::cout << "Accel_y == " << Accel_y << std::endl;
-        std::cout << "Accel_z == " << Accel_z << std::endl;
-
-        std::cout << "Gyro_x == " << Gyro_x << std::endl;
-        std::cout << "Gyro_y == " << Gyro_y << std::endl;
-        std::cout << "Gyro_z == " << Gyro_z << std::endl;
+        float Accel_x = imu_data->Accel_x;
+        float Accel_y = imu_data->Accel_y;
+        float Accel_z = imu_data->Accel_z;
+        float Gyro_x = imu_data->Gyro_x;
+        float Gyro_y = imu_data->Gyro_y;
+        float Gyro_z = imu_data->Gyro_z;
+        float temperature = imu_data->temperature;
 
         // 创建IMU消息
         sensor_msgs::Imu imu_msg;
         
         // 设置消息头和时间戳
         imu_msg.header.stamp = ros::Time::now(); // 使用ROS当前时间
-        imu_msg.header.frame_id = "timoo_lidar"; // 坐标系名称
+        imu_msg.header.frame_id = "timoo"; // 坐标系名称
         
-        // 转换原始数据为物理量（根据您的传感器规格调整转换系数）
-        // 假设加速度计量程为 ±2g，灵敏度为 16384 LSB/g
-        const float accel_scale = 6.0f * 9.8f / 32768.0f; // 转换为 m/s²
-        
-        // 假设陀螺仪量程为 ±250 dps，灵敏度为 131 LSB/dps
-        const float gyro_scale = (M_PI / 180.0f) * 1000.0f / 32768.0f; // 转换为 rad/s
+        // 温度填入x
+        imu_msg.orientation.x = temperature;
         
         // 转换加速度数据（原始数据为16位有符号整数）
-        imu_msg.linear_acceleration.x = static_cast<int16_t>(Accel_x) * accel_scale;
-        imu_msg.linear_acceleration.y = static_cast<int16_t>(Accel_y) * accel_scale;
-        imu_msg.linear_acceleration.z = static_cast<int16_t>(Accel_z) * accel_scale;
+        imu_msg.linear_acceleration.x = Accel_x;
+        imu_msg.linear_acceleration.y = Accel_y;
+        imu_msg.linear_acceleration.z = Accel_z;
         
         // 转换陀螺仪数据
-        imu_msg.angular_velocity.x = static_cast<int16_t>(Gyro_x) * gyro_scale;
-        imu_msg.angular_velocity.y = static_cast<int16_t>(Gyro_y) * gyro_scale;
-        imu_msg.angular_velocity.z = static_cast<int16_t>(Gyro_z) * gyro_scale;
+        imu_msg.angular_velocity.x = Gyro_x;
+        imu_msg.angular_velocity.y = Gyro_y;
+        imu_msg.angular_velocity.z = Gyro_z;
         
         // 设置协方差矩阵（根据传感器精度调整）
         // 加速度协方差（假设各轴独立，方差为0.01 m²/s⁴）
@@ -190,13 +179,12 @@ int main(int argc, char **argv) {
     device_config.status_port = 8603;
     device_config.organize_cloud = false;
     device_config.lidar_type = base::SensorType::TIMOO16;
-    device_config.imu_src_port=7788;
     device_config.imu_dst_port=7788;
 
     TimooDriver timoo_driver;
     timoo_driver.Init(device_config);
     timoo_driver.registerFrameCloudCallBack(PubFunction);
-    timoo_driver.registerFrameImuCallBack(PubFunction1);
+    timoo_driver.registerFrameImuCallBack(PubFunction_imu);
     timoo_driver.Start();
     std::cout << "out" << std::endl;
 
