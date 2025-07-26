@@ -2,7 +2,7 @@
     <param name="use_sim_time" value="false" />
 
     <param name="cut_angle" value="60.0" type="double" />
-    <param name="min_distance" value="0.4" type="double" />
+    <param name="min_distance" value="0.2" type="double" />
     <param name="max_distance" value="150" type="double" />
     <param name="udp_port" value="2368" type="int" />
     <param name="status_port" value="8603" type="int" />
