@@ -1,6 +1,14 @@
 <launch>
     <param name="use_sim_time" value="false" />
 
+    <param name="cut_angle" value="60.0" type="double" />
+    <param name="min_distance" value="0.4" type="double" />
+    <param name="max_distance" value="150" type="double" />
+    <param name="udp_port" value="2368" type="int" />
+    <param name="status_port" value="8603" type="int" />
+    <param name="organize_cloud" value="false" type="bool" />
+    <param name="lidar_type" value="TIMOO16" type="str" />  <!-- 枚举值作为字符串 -->
+
     <!-- <rosparam command="load" file="$(find lidar_driver)/launch/params.yaml" /> -->
 	<node name="tm_ros_driver_node" pkg="timoo_ros_driver" type="tm_ros_driver_node" output="screen">
         <!-- <param name="cfg_path" type="str" value="$(find timoo_perception)/cfgs/$(arg cfg_file_name)"/> -->
