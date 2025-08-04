@@ -16,7 +16,7 @@
 #include "common/point_type.h"
 #include "app/timoo_driver.h"
 #include "ros/init.h"
-
+#include <sensor_msgs/Imu.h>
 
 using namespace timoo::driver;
 
@@ -115,6 +115,7 @@ int main(int argc, char **argv) {
 
 
     ros::Publisher points_pub_ = private_nh.advertise<sensor_msgs::PointCloud2>("/timoo_points", 1);
+    ros::Publisher imu_pub_ = private_nh.advertise<sensor_msgs::Imu>("/imu_data", 10);
 
     // 外部回调函数
     auto PubFunction = [points_pub_](base::TimooPointCloudPtr points_data) {
@@ -136,7 +137,58 @@ int main(int argc, char **argv) {
         #endif
     };
 
+    auto PubFunction_imu = [imu_pub_](base::TimooIMUPtr imu_data) {
+        // 从传感器获取数据 - 这里用伪代码表示
+        // 实际应用中需要替换为您的实际数据读取代码
+        uint32_t time = imu_data->time;
+        float Accel_x = imu_data->Accel_x;
+        float Accel_y = imu_data->Accel_y;
+        float Accel_z = imu_data->Accel_z;
+        float Gyro_x = imu_data->Gyro_x;
+        float Gyro_y = imu_data->Gyro_y;
+        float Gyro_z = imu_data->Gyro_z;
+        float temperature = imu_data->temperature;
+
+        // 创建IMU消息
+        sensor_msgs::Imu imu_msg;
+        
+        // 设置消息头和时间戳
+        imu_msg.header.stamp = ros::Time::now(); // 使用ROS当前时间
+        imu_msg.header.frame_id = "timoo"; // 坐标系名称
+        
+        // 温度填入x
+        imu_msg.orientation.x = temperature;
+        
+        // 转换加速度数据（原始数据为16位有符号整数）
+        imu_msg.linear_acceleration.x = Accel_x;
+        imu_msg.linear_acceleration.y = Accel_y;
+        imu_msg.linear_acceleration.z = Accel_z;
+        
+        // 转换陀螺仪数据
+        imu_msg.angular_velocity.x = Gyro_x;
+        imu_msg.angular_velocity.y = Gyro_y;
+        imu_msg.angular_velocity.z = Gyro_z;
+        
+        // 设置协方差矩阵（根据传感器精度调整）
+        // 加速度协方差（假设各轴独立，方差为0.01 m²/s⁴）
+        imu_msg.linear_acceleration_covariance[0] = 0.01;
+        imu_msg.linear_acceleration_covariance[4] = 0.01;
+        imu_msg.linear_acceleration_covariance[8] = 0.01;
+        
+        // 陀螺仪协方差（假设各轴独立，方差为0.0001 rad²/s²）
+        imu_msg.angular_velocity_covariance[0] = 0.0001;
+        imu_msg.angular_velocity_covariance[4] = 0.0001;
+        imu_msg.angular_velocity_covariance[8] = 0.0001;
+        
+        // 姿态四元数（未提供，设置为0并标记为无效）
+        imu_msg.orientation_covariance[0] = -1; // 表示无效姿态
+                // 发布消息
+        imu_pub_.publish(imu_msg);
+          //std::cout << "shoudao imu " << std::endl;
+    };
+
     base::DeviceConfig device_config;
+<<<<<<< HEAD
     device_config.cut_angle =cut_angle;
     device_config.udp_port = udp_port;
     device_config.status_port = status_port;
@@ -171,27 +223,22 @@ int main(int argc, char **argv) {
     std::cout << "雷达最大探测距离：" << device_config.max_distance << std::endl;
     std::cout << "******************************************************************************************" << std::endl;
 
+=======
+    device_config.cut_angle = 60.0;
+    device_config.udp_port = 2368;
+    device_config.status_port = 8603;
+    device_config.organize_cloud = false;
+    device_config.lidar_type = base::SensorType::TIMOO16;
+    device_config.imu_dst_port=7788;
+>>>>>>> dev-fan-imu
 
     TimooDriver timoo_driver;
     timoo_driver.Init(device_config);
     timoo_driver.registerFrameCloudCallBack(PubFunction);
+    timoo_driver.registerFrameImuCallBack(PubFunction_imu);
     timoo_driver.Start();
     std::cout << "out" << std::endl;
 
     ros::spin();
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
