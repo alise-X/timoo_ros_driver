@@ -188,7 +188,6 @@ int main(int argc, char **argv) {
     };
 
     base::DeviceConfig device_config;
-<<<<<<< HEAD
     device_config.cut_angle =cut_angle;
     device_config.udp_port = udp_port;
     device_config.status_port = status_port;
@@ -223,15 +222,8 @@ int main(int argc, char **argv) {
     std::cout << "雷达最大探测距离：" << device_config.max_distance << std::endl;
     std::cout << "******************************************************************************************" << std::endl;
 
-=======
-    device_config.cut_angle = 60.0;
-    device_config.udp_port = 2368;
-    device_config.status_port = 8603;
-    device_config.organize_cloud = false;
-    device_config.lidar_type = base::SensorType::TIMOO16;
-    device_config.imu_dst_port=7788;
->>>>>>> dev-fan-imu
 
+0
     TimooDriver timoo_driver;
     timoo_driver.Init(device_config);
     timoo_driver.registerFrameCloudCallBack(PubFunction);
