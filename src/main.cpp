@@ -19,6 +19,8 @@
 #include <sensor_msgs/Imu.h>
 
 using namespace timoo::driver;
+bool remove_invalid_points;
+
 
 struct TimooPointXYZIRT {
  PCL_ADD_POINT4D;
@@ -43,7 +45,7 @@ struct TimooPointXYZIRT {
 void AddPointCloud(const base::TimooPointCloudPtr& points_data,
                    pcl::PointCloud<TimooPointXYZIRT>& cloud,ros::Publisher points_pub_) {
   for (const auto& p : points_data->points) {
-    if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z)) {
+    if ((!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z)) && remove_invalid_points) {
       continue;
     }
 
@@ -70,7 +72,7 @@ void AddPointCloud(const base::TimooPointCloudPtr& points_data,
 void AddPointCloud(const base::TimooPointCloudPtr& points_data,
                    pcl::PointCloud<pcl::PointXYZI>& cloud, ros::Publisher points_pub_) {
   for (const auto& p : points_data->points) {
-    if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z)) {
+    if ((!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z)) && remove_invalid_points) {
       continue;
     }
 
@@ -100,19 +102,22 @@ int main(int argc, char **argv) {
     ros::NodeHandle private_nh("~");
 
     double cut_angle, min_distance, max_distance;
-    int udp_port, status_port;
-    bool organize_cloud;
-    std::string lidar_type;
+    int udp_port, status_port,imu_port;
+    bool fixed_points_count;
+    std::string lidar_type,host_ip;
 
     nh.param("cut_angle", cut_angle, 0.0);
     nh.param("udp_port", udp_port, 2368);
-    nh.param("status_port", status_port, 8612);
-    nh.param("organize_cloud", organize_cloud, false);
+    nh.param("status_port", status_port, 8603);
+    nh.param("fixed_points_count", fixed_points_count, false);
+    nh.param("remove_invalid_points", remove_invalid_points, false);
     nh.param("lidar_type", lidar_type, std::string("TIMOO16"));
+    nh.param("host_ip", host_ip, std::string("192.168.1.106"));
     nh.param("min_distance", min_distance, 0.4);
     nh.param("max_distance", max_distance, 150.0);
+    nh.param("imu_port", imu_port, 7788);
 
-
+    
 
     ros::Publisher points_pub_ = private_nh.advertise<sensor_msgs::PointCloud2>("/timoo_points", 1);
     ros::Publisher imu_pub_ = private_nh.advertise<sensor_msgs::Imu>("/imu_data", 10);
@@ -127,7 +132,7 @@ int main(int argc, char **argv) {
         #if defined(POINT_TYPE_XYZI)
             pcl::PointCloud<pcl::PointXYZI> cloud;
             AddPointCloud(points_data, cloud,points_pub_);
-            //std::cout << "POINTXYZI cloud size() === " << cloud.size() <<std::endl;
+            //std::cout << "POINTXYZIRT cloud size() === " << cloud.size() <<std::endl; 
         #endif
 
         #if defined(POINT_TYPE_XYZIRT)
@@ -191,7 +196,7 @@ int main(int argc, char **argv) {
     device_config.cut_angle =cut_angle;
     device_config.udp_port = udp_port;
     device_config.status_port = status_port;
-    device_config.organize_cloud = organize_cloud;
+    device_config.fixed_points_count = fixed_points_count;
     // device_config.lidar_type = device_config.lidar_type;
         // 如果 lidar_type 是 enum，可以做字符串转换：
     if (lidar_type == "TIMOO16") {
@@ -212,24 +217,26 @@ int main(int argc, char **argv) {
     device_config.min_distance = min_distance;
     device_config.max_distance = max_distance;
 
+    device_config.imu_dst_port = imu_port;
+    device_config.host_ip = host_ip ;
     std::cout << "********************************雷达参数**********************************************" << std::endl;
     std::cout << "雷达型号：" << lidar_type << std::endl;
+    std::cout << "本机ip" << host_ip << std::endl;
     std::cout << "分帧角度：" << device_config.cut_angle << std::endl;
     std::cout << "雷达数据包端口：" << device_config.udp_port << std::endl;
     std::cout << "雷达设备信息包端口：" << device_config.status_port << std::endl;
-    std::cout << "点云矩阵组织：" << std::to_string(device_config.organize_cloud) << std::endl;
+    std::cout << "imu端口 : " << device_config.imu_dst_port << std::endl;
+    std::cout << "点云矩阵组织：" << std::to_string(device_config.fixed_points_count) << std::endl;
     std::cout << "雷达最小探测距离：" << device_config.min_distance << std::endl;
     std::cout << "雷达最大探测距离：" << device_config.max_distance << std::endl;
     std::cout << "******************************************************************************************" << std::endl;
 
-
-0
     TimooDriver timoo_driver;
     timoo_driver.Init(device_config);
     timoo_driver.registerFrameCloudCallBack(PubFunction);
     timoo_driver.registerFrameImuCallBack(PubFunction_imu);
     timoo_driver.Start();
-    std::cout << "out" << std::endl;
+
 
     ros::spin();
 
