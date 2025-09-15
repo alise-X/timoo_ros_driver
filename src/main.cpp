@@ -111,7 +111,7 @@ int main(int argc, char **argv) {
     nh.param("status_port", status_port, 8603);
     nh.param("fixed_points_count", fixed_points_count, false);
     nh.param("remove_invalid_points", remove_invalid_points, false);
-    nh.param("lidar_type", lidar_type, std::string("TIMOO16"));
+    nh.param("lidar_type", lidar_type, std::string("TIMOO32"));
     nh.param("host_ip", host_ip, std::string("192.168.1.106"));
     nh.param("min_distance", min_distance, 0.4);
     nh.param("max_distance", max_distance, 150.0);
@@ -119,8 +119,8 @@ int main(int argc, char **argv) {
 
     
 
-    ros::Publisher points_pub_ = private_nh.advertise<sensor_msgs::PointCloud2>("/timoo_points", 1);
-    ros::Publisher imu_pub_ = private_nh.advertise<sensor_msgs::Imu>("/imu_data", 10);
+    ros::Publisher points_pub_ = private_nh.advertise<sensor_msgs::PointCloud2>("timoo_points", 1);
+    ros::Publisher imu_pub_ = private_nh.advertise<sensor_msgs::Imu>("imu_data", 10);
 
     // 外部回调函数
     auto PubFunction = [points_pub_](base::TimooPointCloudPtr points_data) {
