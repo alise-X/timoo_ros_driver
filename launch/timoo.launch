@@ -7,14 +7,14 @@
     <param name="udp_port" value="2368" type="int" />
     <param name="status_port" value="8603" type="int" />
     <param name="imu_port" value="65535" type="int" />
-    <param name="fixed_points_count" value="true" type="bool" />
+    <param name="use_imu_data" value="false" type="bool" />
+    <param name="fixed_points_count" value="false" type="bool" />
     <param name="remove_invalid_points" value="false" type="bool" />
     <param name="lidar_type" value="TIMOO16" type="str" />  <!-- 枚举值作为字符串 -->
-    <param name="host_ip" value="192.168.1.106" type="str" />  <!-- 枚举值作为字符串 -->
+    <param name="host_ip" value="" type="str" />  <!-- 枚举值作为字符串 -->
 
     <!-- <rosparam command="load" file="$(find lidar_driver)/launch/params.yaml" /> -->
-	<node name="tm_ros_driver_node" pkg="timoo_ros_driver" type="tm_ros_driver_node" output="screen">
-        <!-- <param name="cfg_path" type="str" value="$(find timoo_perception)/cfgs/$(arg cfg_file_name)"/> -->
+	<node name="timoo_ros_driver_node" pkg="timoo_ros_driver" type="timoo_ros_driver_node" output="screen">
     </node>
 
 	<!-- <group if="$(arg rviz_enable)">

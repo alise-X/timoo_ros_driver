@@ -103,7 +103,7 @@ int main(int argc, char **argv) {
 
     double cut_angle, min_distance, max_distance;
     int udp_port, status_port,imu_port;
-    bool fixed_points_count;
+    bool fixed_points_count, use_imu_data;
     std::string lidar_type,host_ip;
 
     nh.param("cut_angle", cut_angle, 0.0);
@@ -116,6 +116,7 @@ int main(int argc, char **argv) {
     nh.param("min_distance", min_distance, 0.4);
     nh.param("max_distance", max_distance, 150.0);
     nh.param("imu_port", imu_port, 7788);
+    nh.param("use_imu_data", use_imu_data, false);
 
     
 
@@ -124,10 +125,10 @@ int main(int argc, char **argv) {
 
     // 外部回调函数
     auto PubFunction = [points_pub_](base::TimooPointCloudPtr points_data) {
-        //std::cout << "pub points num:" << points_data->points.size() << std::endl;
-        if (points_data->points.size() > 100000) {
-            std::cout << "------------------------------------------" << std::endl;
-        }
+        std::cout << "pub points num:" << points_data->points.size() << std::endl;
+        // if (points_data->points.size() > 100000) {
+        //     std::cout << "------------------------------------------" << std::endl;
+        // }
         //std::cout << "timestamp:" << std::to_string(points_data->timestamp) << std::endl;
         #if defined(POINT_TYPE_XYZI)
             pcl::PointCloud<pcl::PointXYZI> cloud;
@@ -197,6 +198,7 @@ int main(int argc, char **argv) {
     device_config.udp_port = udp_port;
     device_config.status_port = status_port;
     device_config.fixed_points_count = fixed_points_count;
+    device_config.use_imu_data = use_imu_data;
     // device_config.lidar_type = device_config.lidar_type;
         // 如果 lidar_type 是 enum，可以做字符串转换：
     if (lidar_type == "TIMOO16") {
@@ -209,6 +211,8 @@ int main(int argc, char **argv) {
         device_config.lidar_type = base::SensorType::TIMOO1550STD;
     } else if (lidar_type == "TIMOO128"){
         device_config.lidar_type = base::SensorType::TIMOO128;
+    }  else if (lidar_type == "TIMOO128V"){
+        device_config.lidar_type = base::SensorType::TIMOO128V;
     } 
     else {
         ROS_WARN("Unknown lidar_type: %s", lidar_type.c_str());
@@ -219,7 +223,7 @@ int main(int argc, char **argv) {
 
     device_config.imu_dst_port = imu_port;
     device_config.host_ip = host_ip ;
-    std::cout << "********************************雷达参数**********************************************" << std::endl;
+    std::cout << "********************************雷达参数**********************************************" << std::endl; 
     std::cout << "雷达型号：" << lidar_type << std::endl;
     std::cout << "本机ip" << host_ip << std::endl;
     std::cout << "分帧角度：" << device_config.cut_angle << std::endl;
