@@ -13,6 +13,7 @@
         <param name="remove_invalid_points" value="false" type="bool" />
         <param name="lidar_type" value="TIMOO16" type="str" />
         <param name="host_ip" value="192.168.1.106" type="str" />
+        <param name="use_gps_clock" value="false" type="bool" />
 
         <node name="tm_ros_driver_node" pkg="timoo_ros_driver" type="tm_ros_driver_node" output="screen">
         </node>
@@ -30,6 +31,7 @@
         <param name="remove_invalid_points" value="false" type="bool" />
         <param name="lidar_type" value="TIMOO16" type="str" />
         <param name="host_ip" value="192.168.1.106" type="str" />
+        <param name="use_gps_clock" value="false" type="bool" />
 
         <node name="tm_ros_driver_node" pkg="timoo_ros_driver" type="tm_ros_driver_node" output="screen" 
               launch-prefix="bash -c 'sleep 2; $0 $@'">
@@ -48,6 +50,7 @@
         <param name="remove_invalid_points" value="false" type="bool" />
         <param name="lidar_type" value="TIMOO16" type="str" />
         <param name="host_ip" value="192.168.1.106" type="str" />
+        <param name="use_gps_clock" value="false" type="bool" />
 
         <node name="tm_ros_driver_node" pkg="timoo_ros_driver" type="tm_ros_driver_node" output="screen" 
               launch-prefix="bash -c 'sleep 4; $0 $@'">

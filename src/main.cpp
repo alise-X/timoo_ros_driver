@@ -103,8 +103,8 @@ int main(int argc, char **argv) {
 
     double cut_angle, min_distance, max_distance;
     int udp_port, status_port,imu_port;
-    bool fixed_points_count, use_imu_data;
-    std::string lidar_type,host_ip;
+    bool fixed_points_count, use_imu_data, use_gps_clock;
+    std::string lidar_type, host_ip;
 
     nh.param("cut_angle", cut_angle, 0.0);
     nh.param("udp_port", udp_port, 2368);
@@ -117,6 +117,7 @@ int main(int argc, char **argv) {
     nh.param("max_distance", max_distance, 150.0);
     nh.param("imu_port", imu_port, 7788);
     nh.param("use_imu_data", use_imu_data, false);
+    nh.param("use_gps_clock", use_gps_clock, false);
 
     
 
@@ -199,6 +200,7 @@ int main(int argc, char **argv) {
     device_config.status_port = status_port;
     device_config.fixed_points_count = fixed_points_count;
     device_config.use_imu_data = use_imu_data;
+    device_config.use_gps_clock = use_gps_clock;
     // device_config.lidar_type = device_config.lidar_type;
         // 如果 lidar_type 是 enum，可以做字符串转换：
     if (lidar_type == "TIMOO16") {
