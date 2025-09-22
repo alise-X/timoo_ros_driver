@@ -103,7 +103,7 @@ int main(int argc, char **argv) {
 
     double cut_angle, min_distance, max_distance;
     int udp_port, status_port,imu_port;
-    bool fixed_points_count, use_imu_data, use_gps_clock;
+    bool fixed_points_count, use_imu_data, use_gps_clock, use_tail_time;
     std::string lidar_type, host_ip;
 
     nh.param("cut_angle", cut_angle, 0.0);
@@ -118,6 +118,7 @@ int main(int argc, char **argv) {
     nh.param("imu_port", imu_port, 7788);
     nh.param("use_imu_data", use_imu_data, false);
     nh.param("use_gps_clock", use_gps_clock, false);
+    nh.param("use_tail_time", use_tail_time, false);
 
     
 
@@ -128,9 +129,11 @@ int main(int argc, char **argv) {
     auto PubFunction = [points_pub_](base::TimooPointCloudPtr points_data) {
         std::cout << "pub points num:" << points_data->points.size() << std::endl;
         // if (points_data->points.size() > 100000) {
-        //     std::cout << "------------------------------------------" << std::endl;
+            // std::cout << "------------------------------------------" << std::endl;
         // }
-        //std::cout << "timestamp:" << std::to_string(points_data->timestamp) << std::endl;
+        // std::cout << "frame timestamp:" << std::to_string(points_data->timestamp) << std::endl;
+        // std::cout << "last timestamp:" << std::to_string(points_data->points.back().time) << std::endl;
+        // std::cout << "first timestamp:" << std::to_string(points_data->points.front().time) << std::endl;
         #if defined(POINT_TYPE_XYZI)
             pcl::PointCloud<pcl::PointXYZI> cloud;
             AddPointCloud(points_data, cloud,points_pub_);
@@ -201,6 +204,7 @@ int main(int argc, char **argv) {
     device_config.fixed_points_count = fixed_points_count;
     device_config.use_imu_data = use_imu_data;
     device_config.use_gps_clock = use_gps_clock;
+    device_config.use_tail_time = use_tail_time;
     // device_config.lidar_type = device_config.lidar_type;
         // 如果 lidar_type 是 enum，可以做字符串转换：
     if (lidar_type == "TIMOO16") {
@@ -224,7 +228,7 @@ int main(int argc, char **argv) {
     device_config.max_distance = max_distance;
 
     device_config.imu_dst_port = imu_port;
-    device_config.host_ip = host_ip ;
+    device_config.host_ip = host_ip;
     std::cout << "********************************雷达参数**********************************************" << std::endl; 
     std::cout << "雷达型号：" << lidar_type << std::endl;
     std::cout << "本机ip" << host_ip << std::endl;
