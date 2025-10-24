@@ -15,7 +15,7 @@
         <param name="host_ip" value="192.168.1.106" type="str" />
         <param name="use_gps_clock" value="false" type="bool" />
 
-        <node name="tm_ros_driver_node" pkg="timoo_ros_driver" type="tm_ros_driver_node" output="screen">
+        <node name="timoo_ros_driver_node" pkg="timoo_ros_driver" type="timoo_ros_driver_node" output="screen">
         </node>
     </group>
 
@@ -33,7 +33,7 @@
         <param name="host_ip" value="192.168.1.106" type="str" />
         <param name="use_gps_clock" value="false" type="bool" />
 
-        <node name="tm_ros_driver_node" pkg="timoo_ros_driver" type="tm_ros_driver_node" output="screen" 
+        <node name="timoo_ros_driver_node" pkg="timoo_ros_driver" type="timoo_ros_driver_node" output="screen" 
               launch-prefix="bash -c 'sleep 2; $0 $@'">
         </node>
     </group>
@@ -52,7 +52,7 @@
         <param name="host_ip" value="192.168.1.106" type="str" />
         <param name="use_gps_clock" value="false" type="bool" />
 
-        <node name="tm_ros_driver_node" pkg="timoo_ros_driver" type="tm_ros_driver_node" output="screen" 
+        <node name="timoo_ros_driver_node" pkg="timoo_ros_driver" type="timoo_ros_driver_node" output="screen" 
               launch-prefix="bash -c 'sleep 4; $0 $@'">
         </node>
     </group>
