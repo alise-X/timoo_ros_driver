@@ -101,18 +101,20 @@ int main(int argc, char **argv) {
     ros::NodeHandle nh;
     ros::NodeHandle private_nh("~");
 
-    double cut_angle, min_distance, max_distance;
+    double cut_angle, min_distance, max_distance, min_angle, max_angle;
     int udp_port, status_port,imu_port;
     bool fixed_points_count, use_imu_data, use_gps_clock, use_tail_time;
     std::string lidar_type, host_ip;
 
     nh.param("cut_angle", cut_angle, 0.0);
+    nh.param("min_angle", min_angle, -1.0);
+    nh.param("max_angle", max_angle, -1.0);
     nh.param("udp_port", udp_port, 2368);
     nh.param("status_port", status_port, 8603);
     nh.param("fixed_points_count", fixed_points_count, false);
     nh.param("remove_invalid_points", remove_invalid_points, false);
     nh.param("lidar_type", lidar_type, std::string("TIMOO32"));
-    nh.param("host_ip", host_ip, std::string("192.168.1.106"));
+    nh.param("host_ip", host_ip, std::string(""));
     nh.param("min_distance", min_distance, 0.4);
     nh.param("max_distance", max_distance, 150.0);
     nh.param("imu_port", imu_port, 7788);
@@ -198,15 +200,17 @@ int main(int argc, char **argv) {
     };
 
     base::DeviceConfig device_config;
-    device_config.cut_angle =cut_angle;
-    device_config.udp_port = udp_port;
+    device_config.cut_angle = cut_angle;
+    device_config.min_angle = min_angle;
+    device_config.max_angle = max_angle;
+    device_config.udp_port  = udp_port;
     device_config.status_port = status_port;
     device_config.fixed_points_count = fixed_points_count;
-    device_config.use_imu_data = use_imu_data;
+    device_config.use_imu_data  = use_imu_data;
     device_config.use_gps_clock = use_gps_clock;
     device_config.use_tail_time = use_tail_time;
     // device_config.lidar_type = device_config.lidar_type;
-        // 如果 lidar_type 是 enum，可以做字符串转换：
+    // 如果 lidar_type 是 enum，可以做字符串转换：
     if (lidar_type == "TIMOO16") {
         device_config.lidar_type = base::SensorType::TIMOO16;
     } else if (lidar_type == "TIMOO32") {
