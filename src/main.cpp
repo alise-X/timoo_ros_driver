@@ -153,7 +153,7 @@ int main(int argc, char** argv)
   auto node = rclcpp::Node::make_shared("timoo_ros_driver_node");
 #else
   ros::init(argc, argv, "timoo_ros_driver_node");
-  ros::NodeHandle nh("~");
+  ros::NodeHandle nh;
 #endif
 
   // -------- Parameters --------
