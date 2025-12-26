@@ -1,257 +1,277 @@
-
-// #include "pcl/impl/point_types.hpp"
 #include <memory>
-#include <ros/ros.h>
-
-#include <sensor_msgs/PointCloud2.h>
-
-#include <pcl_conversions/pcl_conversions.h>
-  
-#include <pcl/io/pcd_io.h> 
 #include <string>
 #include <thread>
+#include <iostream>
+#include <cmath>
 
+// ================= ROS include =================
+#ifdef USE_ROS2
+  #include <rclcpp/rclcpp.hpp>
+  #include <sensor_msgs/msg/point_cloud2.hpp>
+  #include <sensor_msgs/msg/imu.hpp>
+#else
+  #include <ros/ros.h>
+  #include <sensor_msgs/PointCloud2.h>
+  #include <sensor_msgs/Imu.h>
+#endif
+
+#include <pcl_conversions/pcl_conversions.h>
+#include <pcl/io/pcd_io.h>
+
+// ================= Timoo SDK =================
 #include "common/common.h"
 #include "common/device_config.h"
 #include "common/point_type.h"
 #include "app/timoo_driver.h"
-#include "ros/init.h"
-#include <sensor_msgs/Imu.h>
 
 using namespace timoo::driver;
-bool remove_invalid_points;
 
+bool remove_invalid_points = false;
 
+// ================= Point Type =================
 struct TimooPointXYZIRT {
- PCL_ADD_POINT4D;
- float intensity;
- uint16_t ring = 0;
- float time = 0;
- EIGEN_MAKE_ALIGNED_OPERATOR_NEW
- } EIGEN_ALIGN16;
- 
+  PCL_ADD_POINT4D;
+  float intensity;
+  uint16_t ring = 0;
+  float time = 0;
+  EIGEN_MAKE_ALIGNED_OPERATOR_NEW
+} EIGEN_ALIGN16;
 
- POINT_CLOUD_REGISTER_POINT_STRUCT(
- TimooPointXYZIRT, 
- (float, x, x)
- (float, y, y)
- (float, z, z)
- (float, intensity, intensity)
- (uint16_t, ring, ring)
- (float, time, time)
- )
- typedef pcl::PointCloud<TimooPointXYZIRT> TimooPointCloudXYZIRT;
+POINT_CLOUD_REGISTER_POINT_STRUCT(
+  TimooPointXYZIRT,
+  (float, x, x)
+  (float, y, y)
+  (float, z, z)
+  (float, intensity, intensity)
+  (uint16_t, ring, ring)
+  (float, time, time)
+)
 
-void AddPointCloud(const base::TimooPointCloudPtr& points_data,
-                   pcl::PointCloud<TimooPointXYZIRT>& cloud,ros::Publisher points_pub_) {
+#ifdef USE_ROS2
+using PointCloud2Msg = sensor_msgs::msg::PointCloud2;
+using ImuMsg = sensor_msgs::msg::Imu;
+#else
+using PointCloud2Msg = sensor_msgs::PointCloud2;
+using ImuMsg = sensor_msgs::Imu;
+#endif
+
+// ================= Publish PointCloud =================
+template<typename PointT, typename PubT, typename NodeT>
+void PublishPointCloud(
+  const base::TimooPointCloudPtr& points_data,
+  pcl::PointCloud<PointT>& cloud,
+  PubT& pub,
+  NodeT& node)
+{
   for (const auto& p : points_data->points) {
-    if ((!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z)) && remove_invalid_points) {
+    if ((!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z)) &&
+        remove_invalid_points) {
       continue;
     }
 
-    TimooPointXYZIRT point;
-    point.x = p.x;
-    point.y = p.y;
-    point.z = p.z;
-    point.intensity = p.intensity;
-    point.ring = p.ring_id;
-    point.time = p.time; // Assuming time is not used in this context
-    cloud.push_back(point);
-  }
+    PointT pt;
+    pt.x = p.x;
+    pt.y = p.y;
+    pt.z = p.z;
+    pt.intensity = p.intensity;
 
-    if(cloud.size() < 5){return;}
-    sensor_msgs::PointCloud2 output;
-    pcl::toROSMsg(cloud, output);
-    output.header.frame_id = "timoo";
-    // output.header.stamp =ros::Time(points_data->timestamp);
-    output.header.stamp = ros::Time::now();
-    points_pub_.publish(output);
-    //std::cout << "time stamp == " << ros::Time::now()<< std::endl;
-}
-
-void AddPointCloud(const base::TimooPointCloudPtr& points_data,
-                   pcl::PointCloud<pcl::PointXYZI>& cloud, ros::Publisher points_pub_) {
-  for (const auto& p : points_data->points) {
-    if ((!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z)) && remove_invalid_points) {
-      continue;
+    if constexpr (std::is_same<PointT, TimooPointXYZIRT>::value) {
+      pt.ring = p.ring_id;
+      pt.time = p.time;
     }
 
-    pcl::PointXYZI point;
-    point.x = p.x;
-    point.y = p.y;
-    point.z = p.z;
-    point.intensity = p.intensity;
-    cloud.push_back(point);
+    cloud.push_back(pt);
   }
 
-    if(cloud.size() < 5){return;}
-    sensor_msgs::PointCloud2 output;
-    pcl::toROSMsg(cloud, output);
-    output.header.frame_id = "timoo";
-    // output.header.stamp =ros::Time(points_data->timestamp);
-    output.header.stamp = ros::Time::now();
-    points_pub_.publish(output);
-    //std::cout << "time stamp == " << ros::Time::now()<< std::endl;
+  if (!cloud.empty()) {
+    std::cout << "[DEBUG] First point: x=" << cloud[0].x
+              << ", y=" << cloud[0].y
+              << ", z=" << cloud[0].z << std::endl;
+  }
+
+  if (cloud.size() < 5) return;
+
+  PointCloud2Msg msg;
+  pcl::toROSMsg(cloud, msg);
+  msg.header.frame_id = "timoo";
+
+#ifdef USE_ROS2
+  msg.header.stamp = node->now();
+  pub->publish(msg);
+#else
+  msg.header.stamp = ros::Time::now();
+  pub.publish(msg);
+#endif
 }
 
-int main(int argc, char **argv) {
+// ================= Publish IMU =================
+template<typename PubT, typename NodeT>
+void PublishImu(
+  const base::TimooIMUPtr& imu_data,
+  PubT& pub,
+  NodeT& node)
+{
+  ImuMsg msg;
 
-    // ROS init
-    ros::init(argc, argv, "timoo_ros_driver_node");
-    ros::NodeHandle nh;
-    ros::NodeHandle private_nh("~");
+#ifdef USE_ROS2
+  msg.header.stamp = node->now();
+#else
+  msg.header.stamp = ros::Time::now();
+#endif
+  msg.header.frame_id = "timoo_imu";
 
-    double cut_angle, min_distance, max_distance, min_angle, max_angle;
-    int udp_port, status_port,imu_port;
-    bool fixed_points_count, use_imu_data, use_gps_clock, use_tail_time;
-    std::string lidar_type, host_ip;
+  msg.linear_acceleration.x = imu_data->Accel_x;
+  msg.linear_acceleration.y = imu_data->Accel_y;
+  msg.linear_acceleration.z = imu_data->Accel_z;
 
-    nh.param("cut_angle", cut_angle, 0.0);
-    nh.param("min_angle", min_angle, -1.0);
-    nh.param("max_angle", max_angle, -1.0);
-    nh.param("udp_port", udp_port, 2368);
-    nh.param("status_port", status_port, 8603);
-    nh.param("fixed_points_count", fixed_points_count, false);
-    nh.param("remove_invalid_points", remove_invalid_points, false);
-    nh.param("lidar_type", lidar_type, std::string("TIMOO32"));
-    nh.param("host_ip", host_ip, std::string(""));
-    nh.param("min_distance", min_distance, 0.4);
-    nh.param("max_distance", max_distance, 150.0);
-    nh.param("imu_port", imu_port, 7788);
-    nh.param("use_imu_data", use_imu_data, false);
-    nh.param("use_gps_clock", use_gps_clock, false);
-    nh.param("use_tail_time", use_tail_time, false);
+  msg.angular_velocity.x = imu_data->Gyro_x;
+  msg.angular_velocity.y = imu_data->Gyro_y;
+  msg.angular_velocity.z = imu_data->Gyro_z;
 
-    
+  msg.orientation_covariance[0] = -1;
 
-    ros::Publisher points_pub_ = private_nh.advertise<sensor_msgs::PointCloud2>("timoo_points", 1);
-    ros::Publisher imu_pub_ = private_nh.advertise<sensor_msgs::Imu>("imu_data", 10);
+  msg.linear_acceleration_covariance[0] = 0.01;
+  msg.linear_acceleration_covariance[4] = 0.01;
+  msg.linear_acceleration_covariance[8] = 0.01;
 
-    // 外部回调函数
-    auto PubFunction = [points_pub_](base::TimooPointCloudPtr points_data) {
-        std::cout << "pub points num:" << points_data->points.size() << std::endl;
-        // if (points_data->points.size() > 100000) {
-            // std::cout << "------------------------------------------" << std::endl;
-        // }
-        // std::cout << "frame timestamp:" << std::to_string(points_data->timestamp) << std::endl;
-        // std::cout << "last timestamp:" << std::to_string(points_data->points.back().time) << std::endl;
-        // std::cout << "first timestamp:" << std::to_string(points_data->points.front().time) << std::endl;
-        #if defined(POINT_TYPE_XYZI)
-            pcl::PointCloud<pcl::PointXYZI> cloud;
-            AddPointCloud(points_data, cloud,points_pub_);
-            //std::cout << "POINTXYZIRT cloud size() === " << cloud.size() <<std::endl; 
-        #endif
+  msg.angular_velocity_covariance[0] = 0.001;
+  msg.angular_velocity_covariance[4] = 0.001;
+  msg.angular_velocity_covariance[8] = 0.001;
 
-        #if defined(POINT_TYPE_XYZIRT)
-            pcl::PointCloud<TimooPointXYZIRT> cloud;
-            AddPointCloud(points_data, cloud,points_pub_);
-            //std::cout << "POINTXYZIRT cloud size() === " << cloud.size() <<std::endl; 
-        #endif
-    };
+#ifdef USE_ROS2
+  pub->publish(msg);
+#else
+  pub.publish(msg);
+#endif
+}
 
-    auto PubFunction_imu = [imu_pub_](base::TimooIMUPtr imu_data) {
-        // 从传感器获取数据 - 这里用伪代码表示
-        // 实际应用中需要替换为您的实际数据读取代码
-        uint32_t time = imu_data->time;
-        float Accel_x = imu_data->Accel_x;
-        float Accel_y = imu_data->Accel_y;
-        float Accel_z = imu_data->Accel_z;
-        float Gyro_x = imu_data->Gyro_x;
-        float Gyro_y = imu_data->Gyro_y;
-        float Gyro_z = imu_data->Gyro_z;
-        float temperature = imu_data->temperature;
+// ================= main =================
+int main(int argc, char** argv)
+{
+#ifdef USE_ROS2
+  rclcpp::init(argc, argv);
+  auto node = rclcpp::Node::make_shared("timoo_ros_driver_node");
+#else
+  ros::init(argc, argv, "timoo_ros_driver_node");
+  ros::NodeHandle nh("~");
+#endif
 
-        // 创建IMU消息
-        sensor_msgs::Imu imu_msg;
-        
-        // 设置消息头和时间戳
-        imu_msg.header.stamp = ros::Time::now(); // 使用ROS当前时间
-        imu_msg.header.frame_id = "timoo"; // 坐标系名称
-        
-        // 温度填入x
-        imu_msg.orientation.x = temperature;
-        
-        // 转换加速度数据（原始数据为16位有符号整数）
-        imu_msg.linear_acceleration.x = Accel_x;
-        imu_msg.linear_acceleration.y = Accel_y;
-        imu_msg.linear_acceleration.z = Accel_z;
-        
-        // 转换陀螺仪数据
-        imu_msg.angular_velocity.x = Gyro_x;
-        imu_msg.angular_velocity.y = Gyro_y;
-        imu_msg.angular_velocity.z = Gyro_z;
-        
-        // 设置协方差矩阵（根据传感器精度调整）
-        // 加速度协方差（假设各轴独立，方差为0.01 m²/s⁴）
-        imu_msg.linear_acceleration_covariance[0] = 0.01;
-        imu_msg.linear_acceleration_covariance[4] = 0.01;
-        imu_msg.linear_acceleration_covariance[8] = 0.01;
-        
-        // 陀螺仪协方差（假设各轴独立，方差为0.0001 rad²/s²）
-        imu_msg.angular_velocity_covariance[0] = 0.0001;
-        imu_msg.angular_velocity_covariance[4] = 0.0001;
-        imu_msg.angular_velocity_covariance[8] = 0.0001;
-        
-        // 姿态四元数（未提供，设置为0并标记为无效）
-        imu_msg.orientation_covariance[0] = -1; // 表示无效姿态
-                // 发布消息
-        imu_pub_.publish(imu_msg);
-          //std::cout << "shoudao imu " << std::endl;
-    };
+  // -------- Parameters --------
+  double cut_angle = 180.0;
+  int udp_port = 2368;
+  int status_port = 8603;
+  int imu_port = 65535;
+  bool fixed_points_count = false;
+  std::string lidar_type = "TIMOO16";
+  std::string host_ip = "192.168.1.106";
+  double min_distance = 0.5;
+  double max_distance = 120.0;
 
-    base::DeviceConfig device_config;
-    device_config.cut_angle = cut_angle;
-    device_config.min_angle = min_angle;
-    device_config.max_angle = max_angle;
-    device_config.udp_port  = udp_port;
-    device_config.status_port = status_port;
-    device_config.fixed_points_count = fixed_points_count;
-    device_config.use_imu_data  = use_imu_data;
-    device_config.use_gps_clock = use_gps_clock;
-    device_config.use_tail_time = use_tail_time;
-    // device_config.lidar_type = device_config.lidar_type;
-    // 如果 lidar_type 是 enum，可以做字符串转换：
-    if (lidar_type == "TIMOO16") {
-        device_config.lidar_type = base::SensorType::TIMOO16;
-    } else if (lidar_type == "TIMOO32") {
-        device_config.lidar_type = base::SensorType::TIMOO32;
-    } else if (lidar_type == "TIMOO1550"){
-        device_config.lidar_type = base::SensorType::TIMOO1550;
-    } else if (lidar_type == "TIMOO1550STD"){
-        device_config.lidar_type = base::SensorType::TIMOO1550STD;
-    } else if (lidar_type == "TIMOO128"){
-        device_config.lidar_type = base::SensorType::TIMOO128;
-    }  else if (lidar_type == "TIMOO128V"){
-        device_config.lidar_type = base::SensorType::TIMOO128V;
-    } 
-    else {
-        ROS_WARN("Unknown lidar_type: %s", lidar_type.c_str());
-    }
+#ifdef USE_ROS2
+  node->declare_parameter("cut_angle", cut_angle);
+  node->declare_parameter("udp_port", udp_port);
+  node->declare_parameter("status_port", status_port);
+  node->declare_parameter("imu_port", imu_port);
+  node->declare_parameter("fixed_points_count", fixed_points_count);
+  node->declare_parameter("remove_invalid_points", remove_invalid_points);
+  node->declare_parameter("lidar_type", lidar_type);
+  node->declare_parameter("host_ip", host_ip);
+  node->declare_parameter("min_distance", min_distance);
+  node->declare_parameter("max_distance", max_distance);
 
-    device_config.min_distance = min_distance;
-    device_config.max_distance = max_distance;
+  cut_angle = node->get_parameter("cut_angle").as_double();
+  udp_port = node->get_parameter("udp_port").as_int();
+  status_port = node->get_parameter("status_port").as_int();
+  imu_port = node->get_parameter("imu_port").as_int();
+  fixed_points_count = node->get_parameter("fixed_points_count").as_bool();
+  remove_invalid_points = node->get_parameter("remove_invalid_points").as_bool();
+  lidar_type = node->get_parameter("lidar_type").as_string();
+  host_ip = node->get_parameter("host_ip").as_string();
+  min_distance = node->get_parameter("min_distance").as_double();
+  max_distance = node->get_parameter("max_distance").as_double();
+#else
+  nh.param("cut_angle", cut_angle, cut_angle);
+  nh.param("udp_port", udp_port, udp_port);
+  nh.param("status_port", status_port, status_port);
+  nh.param("imu_port", imu_port, imu_port);
+  nh.param("fixed_points_count", fixed_points_count, fixed_points_count);
+  nh.param("remove_invalid_points", remove_invalid_points, remove_invalid_points);
+  nh.param("lidar_type", lidar_type, lidar_type);
+  nh.param("host_ip", host_ip, host_ip);
+  nh.param("min_distance", min_distance, min_distance);
+  nh.param("max_distance", max_distance, max_distance);
+#endif
 
-    device_config.imu_dst_port = imu_port;
-    device_config.host_ip = host_ip;
-    std::cout << "********************************雷达参数**********************************************" << std::endl; 
-    std::cout << "雷达型号：" << lidar_type << std::endl;
-    std::cout << "本机ip" << host_ip << std::endl;
-    std::cout << "分帧角度：" << device_config.cut_angle << std::endl;
-    std::cout << "雷达数据包端口：" << device_config.udp_port << std::endl;
-    std::cout << "雷达设备信息包端口：" << device_config.status_port << std::endl;
-    std::cout << "imu端口 : " << device_config.imu_dst_port << std::endl;
-    std::cout << "点云矩阵组织：" << std::to_string(device_config.fixed_points_count) << std::endl;
-    std::cout << "雷达最小探测距离：" << device_config.min_distance << std::endl;
-    std::cout << "雷达最大探测距离：" << device_config.max_distance << std::endl;
-    std::cout << "******************************************************************************************" << std::endl;
+  // -------- Publisher --------
+#ifdef USE_ROS2
+  auto cloud_pub = node->create_publisher<PointCloud2Msg>("timoo_points", 10);
+  auto imu_pub   = node->create_publisher<ImuMsg>("imu_data", 10);
+#else
+  auto cloud_pub = nh.advertise<PointCloud2Msg>("timoo_points", 10);
+  auto imu_pub   = nh.advertise<ImuMsg>("imu_data", 10);
+#endif
 
-    TimooDriver timoo_driver;
-    timoo_driver.Init(device_config);
-    timoo_driver.registerFrameCloudCallBack(PubFunction);
-    timoo_driver.registerFrameImuCallBack(PubFunction_imu);
-    timoo_driver.Start();
+  // -------- Device config --------
+  base::DeviceConfig device_config;
+  device_config.cut_angle = cut_angle;
+  device_config.udp_port = udp_port;
+  device_config.status_port = status_port;
+  device_config.fixed_points_count = fixed_points_count;
+  device_config.min_distance = min_distance;
+  device_config.max_distance = max_distance;
+  device_config.imu_dst_port = imu_port;
+  device_config.host_ip = host_ip;
 
+  if (lidar_type == "TIMOO16") device_config.lidar_type = base::SensorType::TIMOO16;
+  else if (lidar_type == "TIMOO32") device_config.lidar_type = base::SensorType::TIMOO32;
+  else if (lidar_type == "TIMOO1550") device_config.lidar_type = base::SensorType::TIMOO1550;
+  else if (lidar_type == "TIMOO1550STD") device_config.lidar_type = base::SensorType::TIMOO1550STD;
+  else if (lidar_type == "TIMOO128") device_config.lidar_type = base::SensorType::TIMOO128;
 
-    ros::spin();
+  std::cout << "********************************雷达参数**********************************************" << std::endl;
+  std::cout << "雷达型号：" << lidar_type << std::endl;
+  std::cout << "本机ip：" << host_ip << std::endl;
+  std::cout << "分帧角度：" << cut_angle << std::endl;
+  std::cout << "雷达数据包端口：" << udp_port << std::endl;
+  std::cout << "雷达设备信息包端口：" << status_port << std::endl;
+  std::cout << "imu端口：" << imu_port << std::endl;
+  std::cout << "******************************************************************************************" << std::endl;
 
+  // -------- Driver --------
+  TimooDriver driver;
+  driver.Init(device_config);
+
+  driver.registerFrameCloudCallBack(
+    [&](base::TimooPointCloudPtr cloud_data) {
+#if defined(POINT_TYPE_XYZI)
+      pcl::PointCloud<pcl::PointXYZI> cloud;
+#elif defined(POINT_TYPE_XYZIRT)
+      pcl::PointCloud<TimooPointXYZIRT> cloud;
+#endif
+#ifdef USE_ROS2
+      PublishPointCloud(cloud_data, cloud, cloud_pub, node);
+#else
+      PublishPointCloud(cloud_data, cloud, cloud_pub, nh);
+#endif
+    });
+
+  driver.registerFrameImuCallBack(
+    [&](base::TimooIMUPtr imu_data) {
+#ifdef USE_ROS2
+      PublishImu(imu_data, imu_pub, node);
+#else
+      PublishImu(imu_data, imu_pub, nh);
+#endif
+    });
+
+  driver.Start();
+
+#ifdef USE_ROS2
+  rclcpp::spin(node);
+  rclcpp::shutdown();
+#else
+  ros::spin();
+#endif
+
+  return 0;
 }
