@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<launch>
+    <arg name="cut_angle" default="-0.01" description="Cut angle for lidar"/>
+    <arg name="min_distance" default="0.2" description="Minimum detection distance"/>
+    <arg name="max_distance" default="150.0" description="Maximum detection distance"/>
+    <arg name="udp_port" default="2368" description="UDP port for lidar data"/>
+    <arg name="status_port" default="8603" description="Status port for lidar"/>
+    <arg name="imu_port" default="65535" description="IMU port"/>
+    <arg name="fixed_points_count" default="true" description="Fixed points count"/>
+    <arg name="remove_invalid_points" default="false" description="Remove invalid points"/>
+    <arg name="lidar_type" default="TIMOO16" description="Lidar type"/>
+    <arg name="host_ip" default="192.168.1.106" description="Host IP address"/>
+
+    <node pkg="timoo_ros_driver" exec="timoo_ros_driver_node" name="timoo_ros_driver_node" output="screen">
+        <param name="cut_angle" value="$(var cut_angle)"/>
+        <param name="min_distance" value="$(var min_distance)"/>
+        <param name="max_distance" value="$(var max_distance)"/>
+        <param name="udp_port" value="$(var udp_port)"/>
+        <param name="status_port" value="$(var status_port)"/>
+        <param name="imu_port" value="$(var imu_port)"/>
+        <param name="fixed_points_count" value="$(var fixed_points_count)"/>
+        <param name="remove_invalid_points" value="$(var remove_invalid_points)"/>
+        <param name="lidar_type" value="$(var lidar_type)"/>
+        <param name="host_ip" value="$(var host_ip)"/>
+    </node>
+</launch>

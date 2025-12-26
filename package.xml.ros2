@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>timoo_ros_driver</name>
+  <version>0.0.1</version>
+  <description>ROS2 driver package for Timoo devices, providing point cloud data publishing and device communication functionality.</description>
+  <maintainer email="gongjie@tm.com">tm</maintainer>
+  <license>Apache-2.0</license>
+  <author email="gongjie@tm.com">Gong Jie</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- 仅保留ROS2原生依赖，系统依赖移到CMakeLists.txt中处理 -->
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>pcl_conversions</depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <url type="repository">https://github.com/your-username/timoo_ros2_driver</url>
+  <url type="bugtracker">https://github.com/your-username/timoo_ros2_driver/issues</url>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
