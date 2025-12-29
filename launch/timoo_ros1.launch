@@ -16,6 +16,7 @@
     <param name="host_ip" value="" type="str" />  <!-- 枚举值作为字符串 -->
     <param name="use_gps_clock" value="false" type="bool" />
     <param name="use_tail_time" value="true" type="bool" />
+    <param name="distance_resolution" value="0.5" type="double" />
 
     <!-- <rosparam command="load" file="$(find lidar_driver)/launch/params.yaml" /> -->
 	<node name="timoo_ros_driver_node" pkg="timoo_ros_driver" type="timoo_ros_driver_node" output="screen">

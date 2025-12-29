@@ -166,6 +166,7 @@ int main(int argc, char** argv)
   std::string host_ip = "192.168.1.106";
   double min_distance = 0.5;
   double max_distance = 120.0;
+  double distance_resolution = 0.5;
 
 #ifdef USE_ROS2
   node->declare_parameter("cut_angle", cut_angle);
@@ -178,6 +179,7 @@ int main(int argc, char** argv)
   node->declare_parameter("host_ip", host_ip);
   node->declare_parameter("min_distance", min_distance);
   node->declare_parameter("max_distance", max_distance);
+  node->declare_parameter("distance_resolution", distance_resolution);
 
   cut_angle = node->get_parameter("cut_angle").as_double();
   udp_port = node->get_parameter("udp_port").as_int();
@@ -189,6 +191,7 @@ int main(int argc, char** argv)
   host_ip = node->get_parameter("host_ip").as_string();
   min_distance = node->get_parameter("min_distance").as_double();
   max_distance = node->get_parameter("max_distance").as_double();
+  distance_resolution = node->get_parameter("distance_resolution").as_double();
 #else
   nh.param("cut_angle", cut_angle, cut_angle);
   nh.param("udp_port", udp_port, udp_port);
@@ -200,6 +203,7 @@ int main(int argc, char** argv)
   nh.param("host_ip", host_ip, host_ip);
   nh.param("min_distance", min_distance, min_distance);
   nh.param("max_distance", max_distance, max_distance);
+  nh.param("distance_resolution", distance_resolution, distance_resolution);
 #endif
 
   // -------- Publisher --------
@@ -221,6 +225,7 @@ int main(int argc, char** argv)
   device_config.max_distance = max_distance;
   device_config.imu_dst_port = imu_port;
   device_config.host_ip = host_ip;
+  device_config.distance_resolution = distance_resolution;
 
   if (lidar_type == "TIMOO16") device_config.lidar_type = base::SensorType::TIMOO16;
   else if (lidar_type == "TIMOO32") device_config.lidar_type = base::SensorType::TIMOO32;
