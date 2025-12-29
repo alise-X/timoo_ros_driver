@@ -227,6 +227,7 @@ int main(int argc, char** argv)
   else if (lidar_type == "TIMOO1550") device_config.lidar_type = base::SensorType::TIMOO1550;
   else if (lidar_type == "TIMOO1550STD") device_config.lidar_type = base::SensorType::TIMOO1550STD;
   else if (lidar_type == "TIMOO128") device_config.lidar_type = base::SensorType::TIMOO128;
+  else if (lidar_type == "TIMOO128V") device_config.lidar_type = base::SensorType::TIMOO128V;
 
   std::cout << "********************************雷达参数**********************************************" << std::endl;
   std::cout << "雷达型号：" << lidar_type << std::endl;
