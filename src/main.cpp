@@ -162,11 +162,18 @@ int main(int argc, char** argv)
   int status_port = 8603;
   int imu_port = 65535;
   bool fixed_points_count = false;
+  bool use_imu_data = false;
+  bool remove_invalid_points = false;
+  bool use_gps_clock = false;
+  bool use_tail_time =false;
   std::string lidar_type = "TIMOO16";
   std::string host_ip = "192.168.1.106";
   double min_distance = 0.5;
   double max_distance = 120.0;
   double distance_resolution = 0.5;
+  double min_angle = 0.0;
+  double max_angle = 360.0;
+  bool organize_cloud = false;
 
 #ifdef USE_ROS2
   node->declare_parameter("cut_angle", cut_angle);
@@ -180,6 +187,13 @@ int main(int argc, char** argv)
   node->declare_parameter("min_distance", min_distance);
   node->declare_parameter("max_distance", max_distance);
   node->declare_parameter("distance_resolution", distance_resolution);
+  node->declare_parameter("min_angle",min_angle);
+  node->declare_parameter("max_angle",max_angle);
+  node->declare_parameter("use_gps_clock",use_gps_clock);
+  node->declare_parameter("use_tail_time",use_tail_time);
+  node->declare_parameter("use_imu_data",use_imu_data);
+  node->declare_parameter("organize_cloud",organize_cloud);
+
 
   cut_angle = node->get_parameter("cut_angle").as_double();
   udp_port = node->get_parameter("udp_port").as_int();
@@ -192,6 +206,14 @@ int main(int argc, char** argv)
   min_distance = node->get_parameter("min_distance").as_double();
   max_distance = node->get_parameter("max_distance").as_double();
   distance_resolution = node->get_parameter("distance_resolution").as_double();
+  min_angle = node->get_parameter("min_angle").as_double();
+  max_angle = node->get_parameter("max_angle").as_double();
+  use_gps_clock = node->get_parameter("use_gps_clock").as_bool();
+  use_tail_time = node->get_parameter("use_tail_time").as_bool();
+  use_imu_data = node->get_parameter("use_imu_data").as_bool();
+  organize_cloud = node->get_parameter("organize_cloud").as_bool();
+
+
 #else
   nh.param("cut_angle", cut_angle, cut_angle);
   nh.param("udp_port", udp_port, udp_port);
@@ -204,6 +226,13 @@ int main(int argc, char** argv)
   nh.param("min_distance", min_distance, min_distance);
   nh.param("max_distance", max_distance, max_distance);
   nh.param("distance_resolution", distance_resolution, distance_resolution);
+  nh.param("min_angle", min_angle, min_angle);
+  nh.param("max_angle", max_angle, max_angle);
+  nh.param("use_gps_clock", use_gps_clock, use_gps_clock);
+  nh.param("use_tail_time", use_tail_time, use_tail_time);
+  nh.param("use_imu_data", use_imu_data, use_imu_data);
+  nh.param("organize_cloud", organize_cloud, organize_cloud);
+
 #endif
 
   // -------- Publisher --------
@@ -226,6 +255,12 @@ int main(int argc, char** argv)
   device_config.imu_dst_port = imu_port;
   device_config.host_ip = host_ip;
   device_config.distance_resolution = distance_resolution;
+  device_config.min_angle = min_angle;
+  device_config.max_angle = max_angle;
+  device_config.use_gps_clock = use_gps_clock;
+  device_config.use_tail_time = use_tail_time;
+  device_config.use_imu_data = use_imu_data;
+  device_config.organize_cloud = organize_cloud;
 
   if (lidar_type == "TIMOO16") device_config.lidar_type = base::SensorType::TIMOO16;
   else if (lidar_type == "TIMOO32") device_config.lidar_type = base::SensorType::TIMOO32;
@@ -233,14 +268,29 @@ int main(int argc, char** argv)
   else if (lidar_type == "TIMOO1550STD") device_config.lidar_type = base::SensorType::TIMOO1550STD;
   else if (lidar_type == "TIMOO128") device_config.lidar_type = base::SensorType::TIMOO128;
   else if (lidar_type == "TIMOO128V") device_config.lidar_type = base::SensorType::TIMOO128V;
+  else {
+      ROS_WARN("Unknown lidar_type: %s", lidar_type.c_str());
+  }
 
   std::cout << "********************************雷达参数**********************************************" << std::endl;
-  std::cout << "雷达型号：" << lidar_type << std::endl;
-  std::cout << "本机ip：" << host_ip << std::endl;
-  std::cout << "分帧角度：" << cut_angle << std::endl;
-  std::cout << "雷达数据包端口：" << udp_port << std::endl;
-  std::cout << "雷达设备信息包端口：" << status_port << std::endl;
-  std::cout << "imu端口：" << imu_port << std::endl;
+    std::cout << "雷达型号：" << lidar_type << std::endl;
+    std::cout << "本机ip" << host_ip << std::endl;
+    std::cout << "分帧角度：" << device_config.cut_angle << std::endl;
+    std::cout << "雷达数据包端口：" << device_config.udp_port << std::endl;
+    std::cout << "雷达设备信息包端口：" << device_config.status_port << std::endl;
+    std::cout << "imu端口 : " << device_config.imu_dst_port << std::endl;
+    std::cout << "点云矩阵组织：" << std::to_string(device_config.fixed_points_count) << std::endl;
+    std::cout << "雷达最小探测距离：" << device_config.min_distance << std::endl;
+    std::cout << "雷达最大探测距离：" << device_config.max_distance << std::endl;
+    std::cout << "雷达最小分割角度：" << device_config.min_angle << std::endl;
+    std::cout << "雷达最大分割角度：" << device_config.max_angle << std::endl;
+    std::cout << "距离分辨率：" << device_config.distance_resolution << std::endl;
+    std::cout << "使用gps时间:" << std::to_string(device_config.use_gps_clock) << std::endl;
+    std::cout << "时间戳从尾开始:" << std::to_string(device_config.use_tail_time) << std::endl;
+    std::cout << "开启Imu:" << std::to_string(device_config.use_imu_data) << std::endl;
+    std::cout << "点云按通道排序：" << std::to_string(device_config.organize_cloud) << std::endl;
+    std::cout << "过滤点云nan值:" << remove_invalid_points << std::endl;
+
   std::cout << "******************************************************************************************" << std::endl;
 
   // -------- Driver --------
