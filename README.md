@@ -1,4 +1,3 @@
-
 # timoo  ROS驱动
 
 #### 1代码获取方式
@@ -52,9 +51,9 @@ colcon build
 # 加载环境
 source install/setup.bash
 # 启动驱动 (单雷达驱动)
-launch timoo_ros2_driver timoo.launch.py
+launch timoo_ros_driver timoo.launch.py
 # 启动驱动 (3雷达驱动)
-ros2 launch timoo_ros2_driver multi_lidar.launch.py
+ros2 launch timoo_ros_driver multi_lidar.launch.py
 # 启动rviz
 rviz2 -f timoo
 ###############################################################################
