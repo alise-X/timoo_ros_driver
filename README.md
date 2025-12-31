@@ -1,8 +1,13 @@
-
 # timoo  ROS驱动
 
-#### 操作方式
-
+#### 1代码获取方式
+```bash 
+# 初始化并拉取子模块代码
+git submodule init  
+git submodule update  
+```
+#### 2操作方式
+```bash 
 ##############################################################################
 # ROS1操作方式
 修改CMakeLists.txt如下两行代码
@@ -46,9 +51,9 @@ colcon build
 # 加载环境
 source install/setup.bash
 # 启动驱动 (单雷达驱动)
-launch timoo_ros2_driver timoo.launch.py
+ros2 launch timoo_ros_driver timoo_ros2.launch.py
 # 启动驱动 (3雷达驱动)
-ros2 launch timoo_ros2_driver multi_lidar.launch.py
+ros2 launch timoo_ros_driver multi_lidar_ros2.launch.py
 # 启动rviz
 rviz2 -f timoo
 ###############################################################################
