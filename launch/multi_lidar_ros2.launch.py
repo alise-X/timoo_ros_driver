@@ -10,9 +10,9 @@ def generate_launch_description():
     return LaunchDescription([
         # 雷达1 - 立即启动
         Node(
-            package='timoo_ros2_driver',
-            node_executable='tm_ros_driver_node',
-            node_name='tm_ros_driver_node',
+            package='timoo_ros_driver',
+            node_executable='timoo_ros_driver_node',
+            node_name='timoo_ros_driver_node',
             node_namespace='lidar1',
             output='screen',
             parameters=[{
@@ -35,9 +35,9 @@ def generate_launch_description():
             period=2.0,
             actions=[
                 Node(
-                    package='timoo_ros2_driver',
-                    node_executable='tm_ros_driver_node',
-                    node_name='tm_ros_driver_node',
+                    package='timoo_ros_driver',
+                    node_executable='timoo_ros_driver_node',
+                    node_name='timoo_ros_driver_node',
                     node_namespace='lidar2',
                     output='screen',
                     parameters=[{
@@ -62,9 +62,9 @@ def generate_launch_description():
             period=4.0,
             actions=[
                 Node(
-                    package='timoo_ros2_driver',
-                    node_executable='tm_ros_driver_node',
-                    node_name='tm_ros_driver_node',
+                    package='timoo_ros_driver',
+                    node_executable='timoo_ros_driver_node',
+                    node_name='timoo_ros_driver_node',
                     node_namespace='lidar3',
                     output='screen',
                     parameters=[{
