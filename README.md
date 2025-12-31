@@ -2,9 +2,13 @@
 
 #### 1代码获取方式
 ```bash 
+git clone http://192.168.9.120/timoo-software/timooi_ros_driver.git
+# 进入工作目录
+cd timooi_ros_driver
 # 初始化并拉取子模块代码
 git submodule init  
-git submodule update  
+git submodule update 
+
 ```
 #### 2操作方式
 ```bash 
