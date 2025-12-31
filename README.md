@@ -51,7 +51,7 @@ colcon build
 # 加载环境
 source install/setup.bash
 # 启动驱动 (单雷达驱动)
-launch timoo_ros_driver timoo_ros2.launch.py
+ros2 launch timoo_ros_driver timoo_ros2.launch.py
 # 启动驱动 (3雷达驱动)
 ros2 launch timoo_ros_driver multi_lidar_ros2.launch.py
 # 启动rviz
