@@ -71,7 +71,6 @@ if(USE_ROS2)
   target_include_directories(timoo_ros_driver_node PRIVATE
     include
     ${PCL_INCLUDE_DIRS}
-    ${OpenCV_INCLUDE_DIRS}
     third_party/TimooLidarDriverSDK/include
   )
 
@@ -124,7 +123,6 @@ else()
     include
     ${catkin_INCLUDE_DIRS}
     ${PCL_INCLUDE_DIRS}
-    ${OpenCV_INCLUDE_DIRS}
     third_party/TimooLidarDriverSDK/include
   )
 
