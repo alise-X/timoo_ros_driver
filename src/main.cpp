@@ -269,7 +269,11 @@ int main(int argc, char** argv)
   else if (lidar_type == "TIMOO128") device_config.lidar_type = base::SensorType::TIMOO128;
   else if (lidar_type == "TIMOO128V") device_config.lidar_type = base::SensorType::TIMOO128V;
   else {
+    #ifdef USE_ROS2
+      RCLCPP_WARN(node->get_logger(), "Unknown lidar_type: %s", lidar_type.c_str());
+    #else
       ROS_WARN("Unknown lidar_type: %s", lidar_type.c_str());
+    #endif
   }
 
   std::cout << "********************************雷达参数**********************************************" << std::endl;
