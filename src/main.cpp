@@ -176,23 +176,23 @@ int main(int argc, char** argv)
   bool organize_cloud = false;
 
 #ifdef USE_ROS2
-  node->declare_parameter("cut_angle", cut_angle);
-  node->declare_parameter("udp_port", udp_port);
-  node->declare_parameter("status_port", status_port);
-  node->declare_parameter("imu_port", imu_port);
-  node->declare_parameter("fixed_points_count", fixed_points_count);
-  node->declare_parameter("remove_invalid_points", remove_invalid_points);
-  node->declare_parameter("lidar_type", lidar_type);
-  node->declare_parameter("host_ip", host_ip);
-  node->declare_parameter("min_distance", min_distance);
-  node->declare_parameter("max_distance", max_distance);
-  node->declare_parameter("distance_resolution", distance_resolution);
-  node->declare_parameter("min_angle",min_angle);
-  node->declare_parameter("max_angle",max_angle);
-  node->declare_parameter("use_gps_clock",use_gps_clock);
-  node->declare_parameter("use_tail_time",use_tail_time);
-  node->declare_parameter("use_imu_data",use_imu_data);
-  node->declare_parameter("organize_cloud",organize_cloud);
+  node->declare_parameter<double>("cut_angle", cut_angle);
+  node->declare_parameter<int>("udp_port", udp_port);
+  node->declare_parameter<int>("status_port", status_port);
+  node->declare_parameter<int>("imu_port", imu_port);
+  node->declare_parameter<bool>("fixed_points_count", fixed_points_count);
+  node->declare_parameter<bool>("remove_invalid_points", remove_invalid_points);
+  node->declare_parameter<std::string>("lidar_type", lidar_type);
+  node->declare_parameter<std::string>("host_ip", host_ip);
+  node->declare_parameter<double>("min_distance", min_distance);
+  node->declare_parameter<double>("max_distance", max_distance);
+  node->declare_parameter<double>("distance_resolution", distance_resolution);
+  node->declare_parameter<double>("min_angle",min_angle);
+  node->declare_parameter<double>("max_angle",max_angle);
+  node->declare_parameter<bool>("use_gps_clock",use_gps_clock);
+  node->declare_parameter<bool>("use_tail_time",use_tail_time);
+  node->declare_parameter<bool>("use_imu_data",use_imu_data);
+  node->declare_parameter<bool>("organize_cloud",organize_cloud);
 
 
   cut_angle = node->get_parameter("cut_angle").as_double();
