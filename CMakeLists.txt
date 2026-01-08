@@ -38,9 +38,9 @@ endif()
 # 点云类型宏
 # =====================================================
 if(POINT_TYPE STREQUAL "XYZI")
-  add_compile_definitions(POINT_TYPE_XYZI)
+  add_definitions(-DPOINT_TYPE_XYZI)
 elseif(POINT_TYPE STREQUAL "XYZIRT")
-  add_compile_definitions(POINT_TYPE_XYZIRT)
+  add_definitions(-DPOINT_TYPE_XYZIRT)
 else()
   message(FATAL_ERROR "Unsupported POINT_TYPE: ${POINT_TYPE}")
 endif()
