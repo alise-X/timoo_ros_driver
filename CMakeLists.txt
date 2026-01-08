@@ -46,13 +46,6 @@ else()
 endif()
 
 # =====================================================
-# 第三方库（通用）
-# =====================================================
-find_package(PCL REQUIRED)
-find_package(OpenCV REQUIRED)
-find_package(yaml-cpp REQUIRED)
-
-# =====================================================
 # Timoo SDK（源码方式编译）
 # =====================================================
 add_subdirectory(third_party/TimooLidarDriverSDK)
