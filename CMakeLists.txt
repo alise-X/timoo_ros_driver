@@ -85,8 +85,6 @@ if(USE_ROS2)
   target_link_libraries(timoo_ros_driver_node
     TimooLidarDriverSDK
     ${PCL_LIBRARIES}
-    yaml-cpp
-    ${OpenCV_LIBRARIES}
   )
 
   install(TARGETS timoo_ros_driver_node
@@ -134,8 +132,6 @@ else()
     ${catkin_LIBRARIES}
     TimooLidarDriverSDK
     ${PCL_LIBRARIES}
-    yaml-cpp
-    ${OpenCV_LIBRARIES}
   )
 
   install(TARGETS timoo_ros_driver_node
