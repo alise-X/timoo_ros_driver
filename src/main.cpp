@@ -268,6 +268,7 @@ int main(int argc, char** argv)
   else if (lidar_type == "TIMOO1550STD") device_config.lidar_type = base::SensorType::TIMOO1550STD;
   else if (lidar_type == "TIMOO128") device_config.lidar_type = base::SensorType::TIMOO128;
   else if (lidar_type == "TIMOO128V") device_config.lidar_type = base::SensorType::TIMOO128V;
+  else if (lidar_type == "TIMOOB32") device_config.lidar_type = base::SensorType::TIMOOB32;
   else {
     #ifdef USE_ROS2
       RCLCPP_WARN(node->get_logger(), "Unknown lidar_type: %s", lidar_type.c_str());
