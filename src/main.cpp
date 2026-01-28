@@ -163,7 +163,6 @@ int main(int argc, char** argv)
   int imu_port = 65535;
   bool fixed_points_count = false;
   bool use_imu_data = false;
-  bool remove_invalid_points = false;
   bool use_gps_clock = false;
   bool use_tail_time =false;
   std::string lidar_type = "TIMOO16";
