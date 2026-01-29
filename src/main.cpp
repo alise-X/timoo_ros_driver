@@ -173,6 +173,7 @@ int main(int argc, char** argv)
   double min_angle = 0.0;
   double max_angle = 360.0;
   bool organize_cloud = false;
+  bool denoise_enable = false;
 
 #ifdef USE_ROS2
   node->declare_parameter<double>("cut_angle", cut_angle);
@@ -192,6 +193,7 @@ int main(int argc, char** argv)
   node->declare_parameter<bool>("use_tail_time",use_tail_time);
   node->declare_parameter<bool>("use_imu_data",use_imu_data);
   node->declare_parameter<bool>("organize_cloud",organize_cloud);
+  node->declare_parameter<bool>("denoise_enable",organize_cloud);
 
 
   cut_angle = node->get_parameter("cut_angle").as_double();
@@ -211,6 +213,7 @@ int main(int argc, char** argv)
   use_tail_time = node->get_parameter("use_tail_time").as_bool();
   use_imu_data = node->get_parameter("use_imu_data").as_bool();
   organize_cloud = node->get_parameter("organize_cloud").as_bool();
+  denoise_enable = node->get_parameter("denoise_enable").as_bool();
 
 
 #else
@@ -231,6 +234,7 @@ int main(int argc, char** argv)
   nh.param("use_tail_time", use_tail_time, use_tail_time);
   nh.param("use_imu_data", use_imu_data, use_imu_data);
   nh.param("organize_cloud", organize_cloud, organize_cloud);
+  nh.param("denoise_enable", denoise_enable, denoise_enable);
 
 #endif
 
@@ -260,6 +264,7 @@ int main(int argc, char** argv)
   device_config.use_tail_time = use_tail_time;
   device_config.use_imu_data = use_imu_data;
   device_config.organize_cloud = organize_cloud;
+  device_config.denoise_enable = denoise_enable;
 
   if (lidar_type == "TIMOO16") device_config.lidar_type = base::SensorType::TIMOO16;
   else if (lidar_type == "TIMOO32") device_config.lidar_type = base::SensorType::TIMOO32;
@@ -294,6 +299,7 @@ int main(int argc, char** argv)
     std::cout << "开启Imu:" << std::to_string(device_config.use_imu_data) << std::endl;
     std::cout << "点云按通道排序：" << std::to_string(device_config.organize_cloud) << std::endl;
     std::cout << "过滤点云nan值:" << remove_invalid_points << std::endl;
+    std::cout << "点云噪点过滤:" << denoise_enable << std::endl;
 
   std::cout << "******************************************************************************************" << std::endl;
 
