@@ -1,7 +1,7 @@
 <launch>
     <param name="use_sim_time" value="false" />
 
-    <param name="cut_angle" value="-1.0" type="double" />
+    <param name="cut_angle" value="-1.0" type="double" /> <!-- 单帧分割角度 -->
     <param name="min_angle" value="0.0" type="double" />
     <param name="max_angle" value="360.0" type="double" />
     <param name="min_distance" value="0.2" type="double" />
@@ -14,10 +14,12 @@
     <param name="remove_invalid_points" value="false" type="bool" />
     <param name="organize_cloud" value="false" type="bool" />
     <param name="lidar_type" value="TIMOO16" type="str" />  <!-- 目前支持雷达类型: TIMOO16, TIMOO32, TIMOOB32, TIMOO1550, TIMOO1550STD, TIMOO128, TIMOO128V -->
-    <param name="host_ip" value="" type="str" />  <!-- 枚举值作为字符串 -->
+    <param name="host_ip" value="" type="str" />  
     <param name="use_gps_clock" value="false" type="bool" />
     <param name="use_tail_time" value="true" type="bool" />
-    <param name="denoise_enable" value="false" type="bool" />
+    <param name="denoise_enable" value="true" type="bool" /> <!-- 降噪开关，true：开启， false:关闭. （只针对16和32线） -->
+    <param name="denoise_line" value="[]" type="yaml" /> <!-- 降噪目标线数，数值为空时全部线束进行降噪，填充数值时只过滤指定线束，例:[1,2,9] 只对1，2，9线进行过滤 --> 
+    <param name="denoise_threshold" value="[1.0, 1.0, 1.0, 1.0]" type="yaml" /><!-- 过滤强度，取值范围：[0.0, 1.0]， 0为最弱， 1为最强 -->
     <param name="distance_resolution" value="0.5" type="double" />
 
     <!-- <rosparam command="load" file="$(find lidar_driver)/launch/params.yaml" /> -->

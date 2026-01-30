@@ -174,6 +174,8 @@ int main(int argc, char** argv)
   double max_angle = 360.0;
   bool organize_cloud = false;
   bool denoise_enable = false;
+  std::vector<int> denoise_line = {};
+  std::vector<float> denoise_threshold = {1,0, 1.0, 1.0, 1.0};
 
 #ifdef USE_ROS2
   node->declare_parameter<double>("cut_angle", cut_angle);
@@ -235,6 +237,8 @@ int main(int argc, char** argv)
   nh.param("use_imu_data", use_imu_data, use_imu_data);
   nh.param("organize_cloud", organize_cloud, organize_cloud);
   nh.param("denoise_enable", denoise_enable, denoise_enable);
+  nh.param("denoise_line", denoise_line, denoise_line);
+  nh.param("denoise_threshold", denoise_threshold, denoise_threshold);
 
 #endif
 
@@ -265,6 +269,8 @@ int main(int argc, char** argv)
   device_config.use_imu_data = use_imu_data;
   device_config.organize_cloud = organize_cloud;
   device_config.denoise_enable = denoise_enable;
+  device_config.denoise_line = denoise_line;
+  device_config.denoise_threshold = denoise_threshold;
 
   if (lidar_type == "TIMOO16") device_config.lidar_type = base::SensorType::TIMOO16;
   else if (lidar_type == "TIMOO32") device_config.lidar_type = base::SensorType::TIMOO32;
@@ -300,6 +306,16 @@ int main(int argc, char** argv)
     std::cout << "点云按通道排序：" << std::to_string(device_config.organize_cloud) << std::endl;
     std::cout << "过滤点云nan值:" << remove_invalid_points << std::endl;
     std::cout << "点云噪点过滤:" << denoise_enable << std::endl;
+    std::cout << "点云噪点过滤线数： [";
+    for (size_t i = 0; i < device_config.denoise_line.size(); ++i) {
+      std::cout << device_config.denoise_line[i] << ", ";
+    }
+    std::cout << "]" << std::endl;
+    std::cout << "点云噪点过滤参数阈值： [";
+    for (size_t i = 0; i < device_config.denoise_threshold.size(); ++i) {
+      std::cout << device_config.denoise_threshold[i] << ", ";
+    }
+    std::cout << "]" << std::endl;
 
   std::cout << "******************************************************************************************" << std::endl;
 
