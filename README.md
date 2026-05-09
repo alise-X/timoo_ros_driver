@@ -3,7 +3,7 @@
 #### 1代码获取方式
 ```bash 
 # 拉取主仓库代码
-git clone http://192.168.9.120/timoo-software/timoo_ros_driver.git
+git clone https://github.com/timoo-tech/timoo_ros_driver.git
 # 进入工作目录
 cd timoo_ros_driver
 # 初始化并拉取子模块代码
