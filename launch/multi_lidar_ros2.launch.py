@@ -11,12 +11,12 @@ def generate_launch_description():
         # 雷达1 - 立即启动
         Node(
             package='timoo_ros_driver',
-            node_executable='timoo_ros_driver_node',
-            node_name='timoo_ros_driver_node',
-            node_namespace='lidar1',
+            executable='timoo_ros_driver_node',
+            name='timoo_ros_driver_node',
+            namespace='lidar1',
             output='screen',
             parameters=[{
-                'cut_angle': -0.1,
+                'cut_angle': 180.0,
                 'min_distance': 0.2,
                 'max_distance': 150.0,
                 'udp_port': 2368,
@@ -36,12 +36,12 @@ def generate_launch_description():
             actions=[
                 Node(
                     package='timoo_ros_driver',
-                    node_executable='timoo_ros_driver_node',
-                    node_name='timoo_ros_driver_node',
-                    node_namespace='lidar2',
+                    executable='timoo_ros_driver_node',
+                    name='timoo_ros_driver_node',
+                    namespace='lidar2',
                     output='screen',
                     parameters=[{
-                        'cut_angle': -0.1,
+                        'cut_angle': 180.0,
                         'min_distance': 0.2,
                         'max_distance': 150.0,
                         'udp_port': 2369,
@@ -63,12 +63,12 @@ def generate_launch_description():
             actions=[
                 Node(
                     package='timoo_ros_driver',
-                    node_executable='timoo_ros_driver_node',
-                    node_name='timoo_ros_driver_node',
-                    node_namespace='lidar3',
+                    executable='timoo_ros_driver_node',
+                    name='timoo_ros_driver_node',
+                    namespace='lidar3',
                     output='screen',
                     parameters=[{
-                        'cut_angle': -0.1,
+                        'cut_angle': 180.0,
                         'min_distance': 0.2,
                         'max_distance': 150.0,
                         'udp_port': 2370,

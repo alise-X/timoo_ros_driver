@@ -1,0 +1,96 @@
+<?xml version="1.0"?>
+<launch>
+    <!-- 基础分帧与距离参数 -->
+    <arg name="cut_angle" default="180.0" description="Cut angle for lidar"/>
+    <arg name="min_distance" default="0.2" description="Minimum detection distance"/>
+    <arg name="max_distance" default="150.0" description="Maximum detection distance"/>
+    <arg name="distance_resolution" default="0.5" description="Distance resolution"/>
+    
+    <!-- 端口配置 -->
+    <arg name="udp_port" default="2368" description="UDP port for lidar data"/>
+    <arg name="status_port" default="8603" description="Status port for lidar"/>
+    <arg name="imu_port" default="65535" description="IMU port"/>
+    
+    <!-- 点云组织与过滤 -->
+    <arg name="fixed_points_count" default="true" description="Fixed points count"/>
+    <arg name="remove_invalid_points" default="false" description="Remove invalid points"/>
+    <arg name="organize_cloud" default="false" description="Organize cloud by ring"/>
+    
+    <!-- 雷达型号与网络 -->
+    <arg name="lidar_type" default="TIMOOS1" description="Lidar type"/>
+    <arg name="host_ip" default="" description="Host IP address"/>
+    <arg name="frame_id" default="timoo" description="Point cloud frame id"/>
+    
+    <!-- 水平角度范围 -->
+    <arg name="min_angle" default="0.0" description="Min horizontal angle"/>
+    <arg name="max_angle" default="360.0" description="Max horizontal angle"/>
+    
+    <!-- 时间与IMU -->
+    <arg name="use_gps_clock" default="false" description="Use GPS clock"/>
+    <arg name="use_tail_time" default="false" description="Use tail timestamp"/>
+    <arg name="use_imu_data" default="false" description="Enable IMU data publish"/>
+    
+    <!-- 单层Scan输出 -->
+    <arg name="publish_scan_topic" default="true" description="publish scan topic" />
+    <arg name="scan_topic_name" default="/scan" description="scan topic name" />
+    <arg name="scan_choosed_ring" default="8" description="scan choosed ring 0~15" />
+    <arg name="scan_resolution" default="0.0035" description="scan resolution" />
+    
+    <!-- 去噪配置 -->
+    <arg name="denoise_enable" default="true" description="Enable denoise filter"/>
+    <!-- <arg name="denoise_line" default="[]" description="Denoise ring list"/> -->
+    <arg name="denoise_threshold" default="[1.0,1.0,1.0,1.0]" description="Denoise threshold list"/>
+    <arg name="denoise_parameter" default="[5.0,5.0,0.0001]" description="Denoise parameter list"/>
+    
+    <!-- 调试与日志 -->
+    <arg name="debug_mode" default="false" description="Debug mode"/>
+    <arg name="log_path" default="" description="Log file path"/>
+
+    <node pkg="timoo_ros_driver" exec="timoo_ros_driver_node" name="timoo_ros_driver_node" output="screen">
+        <!-- 基础分帧与距离 -->
+        <param name="cut_angle" value="$(var cut_angle)"/>
+        <param name="min_distance" value="$(var min_distance)"/>
+        <param name="max_distance" value="$(var max_distance)"/>
+        <param name="distance_resolution" value="$(var distance_resolution)"/>
+        
+        <!-- 端口 -->
+        <param name="udp_port" value="$(var udp_port)"/>
+        <param name="status_port" value="$(var status_port)"/>
+        <param name="imu_port" value="$(var imu_port)"/>
+        
+        <!-- 点云配置 -->
+        <param name="fixed_points_count" value="$(var fixed_points_count)"/>
+        <param name="remove_invalid_points" value="$(var remove_invalid_points)"/>
+        <param name="organize_cloud" value="$(var organize_cloud)"/>
+        
+        <!-- 设备与坐标系 -->
+        <param name="lidar_type" value="$(var lidar_type)"/>
+        <param name="host_ip" value="$(var host_ip)"/>
+        <param name="frame_id" value="$(var frame_id)"/>
+        
+        <!-- 角度范围 -->
+        <param name="min_angle" value="$(var min_angle)"/>
+        <param name="max_angle" value="$(var max_angle)"/>
+        
+        <!-- 时间与IMU -->
+        <param name="use_gps_clock" value="$(var use_gps_clock)"/>
+        <param name="use_tail_time" value="$(var use_tail_time)"/>
+        <param name="use_imu_data" value="$(var use_imu_data)"/>
+        
+        <!-- Scan输出 -->
+        <param name="publish_scan_topic" value="$(var publish_scan_topic)"/>
+        <param name="scan_topic_name" value="$(var scan_topic_name)"/>
+        <param name="scan_choosed_ring" value="$(var scan_choosed_ring)"/>
+        <param name="scan_resolution" value="$(var scan_resolution)"/>
+        
+        <!-- 去噪 -->
+        <param name="denoise_enable" value="$(var denoise_enable)"/>
+	<!-- <param name="denoise_line" value="$(var denoise_line)"/> -->
+        <param name="denoise_threshold" value="$(var denoise_threshold)"/>
+        <param name="denoise_parameter" value="$(var denoise_parameter)"/>
+        
+        <!-- 调试 -->
+        <param name="debug_mode" value="$(var debug_mode)"/>
+        <param name="log_path" value="$(var log_path)"/>
+    </node>
+</launch>

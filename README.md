@@ -1,66 +1,24 @@
-# timoo  ROS驱动
+# Timoo ROS 驱动 0.1.8
 
-#### 1代码获取方式
-```bash 
-# 拉取主仓库代码
-git clone https://github.com/timoo-tech/timoo_ros_driver.git
-# 进入工作目录
-cd timoo_ros_driver
-# 初始化并拉取子模块代码
-git submodule init  
-git submodule update 
+驱动和 `third_party/TimooLidarDriverSDK` 随工作空间提供。默认启用 ROS 2，`package.xml` 使用 ROS 2 清单。
 
-```
-#### 2操作方式
-```bash 
-##############################################################################
-# ROS1操作方式
-修改CMakeLists.txt如下两行代码
-# 原代码
-option(USE_ROS1 "Build with ROS1 (catkin)" ON)
-option(USE_ROS2 "Build with ROS2 (ament)" ON)
+加载 ROS 2 环境后，在工作空间根目录构建：
 
-将 USE_ROS1改为ON USE_ROS2改为OFF，如下所示
-# 修改后
-option(USE_ROS1 "Build with ROS1 (catkin)" ON)
-option(USE_ROS2 "Build with ROS2 (ament)" OFF)
-# 重命名package.xml文件
-将package.xml.ros1改名为 package.xml
-# 编译
-catkin_make
-# 加载环境
-source devel/setup.bash
-# 启动驱动 (单雷达驱动)
-roslaunch timoo_ros_driver timoo_ros1.launch
-# 启动驱动 (3雷达驱动)
-roslaunch timoo_ros_driver multi_lidar_ros1.launch
-# 启动rviz
-rviz -f timoo
-###############################################################################
-
-##############################################################################
-# ROS2操作方式
-修改CMakeLists.txt如下两行代码
-# 原代码
-option(USE_ROS1 "Build with ROS1 (catkin)" ON)
-option(USE_ROS2 "Build with ROS2 (ament)" ON)
-
-将 USE_ROS1改为OFF USE_ROS2改为ON，如下所示
-# 修改后
-option(USE_ROS1 "Build with ROS1 (catkin)" OFF)
-option(USE_ROS2 "Build with ROS2 (ament)" ON)
-# 重命名package.xml文件
-将package.xml.ros2改名为 package.xml
-# 编译
-colcon build
-# 加载环境
+```bash
+colcon build --packages-select timoo_ros_driver
 source install/setup.bash
-# 启动驱动 (单雷达驱动)
-ros2 launch timoo_ros_driver timoo_ros2.launch.py
-# 启动驱动 (3雷达驱动)
-ros2 launch timoo_ros_driver multi_lidar_ros2.launch.py
-# 启动rviz
-rviz2 -f timoo
-###############################################################################
-
 ```
+
+启动单雷达：
+
+```bash
+ros2 launch timoo_ros_driver timoo_ros2.launch.py
+```
+
+启动多雷达：
+
+```bash
+ros2 launch timoo_ros_driver multi_lidar_ros2.launch.py
+```
+
+查看点云时，可以用 `rviz2 -f timoo` 启动 RViz。

@@ -1,0 +1,49 @@
+<launch>
+    <param name="use_sim_time" value="false" />
+
+    <param name="debug_mode" value="false" type="bool" /> <!-- 开启调试模式 -->
+    <param name="log_path" value="" type="str" /> <!-- 日志路径 -->
+    
+    <param name="publish_scan_topic" value="true" type="bool" /> <!-- publish scan topic -->
+    <param name="scan_topic_name" value="/scan" type="str" /> <!-- scan topic name -->
+    <param name="scan_choosed_ring" value="15" type="int" /> <!-- scan choosed ring 0~31 -->
+    <param name="scan_resolution" value="0.0035" type="double" /> <!-- scan resolution -->
+
+    <param name="cut_angle" value="180" type="double" /> <!-- 单帧分割角度 -->
+    <param name="min_angle" value="0.2" type="double" />
+    <param name="max_angle" value="360.0" type="double" />
+    <param name="min_distance" value="0.2" type="double" />
+    <param name="max_distance" value="150" type="double" />
+    <param name="udp_port" value="2368" type="int" />
+    <param name="status_port" value="8603" type="int" />
+    <param name="imu_port" value="7000" type="int" />
+    <param name="use_imu_data" value="false" type="bool" />
+    <param name="fixed_points_count" value="false" type="bool" />
+    <param name="remove_invalid_points" value="false" type="bool" />
+    <param name="organize_cloud" value="false" type="bool" />
+    <param name="lidar_type" value="TIMOOS1" type="str" />  <!-- 目前支持雷达类型: TIMOO16, TIMOO32, TIMOOB32, TIMOO1550, TIMOO1550STD, TIMOO128, TIMOO128V, TIMOOS1 -->
+    <param name="host_ip" value="" type="str" />  
+    <param name="frame_id" value="timoo" type="str" />
+    <param name="use_gps_clock" value="false" type="bool" />
+    <param name="use_tail_time" value="false" type="bool" />
+    <param name="denoise_enable" value="true" type="bool" /> <!-- 降噪开关: true：开启， false:关闭. （只针对16和32线） -->
+    <param name="denoise_line" value="[]" type="yaml" /> <!-- 降噪目标线数: 数值为空时全部线束进行降噪，填充数值时只过滤指定线束，例:[1,2,9] 只对1，2，9线进行过滤 --> 
+    <!-- 过滤强度: 根据距离划分为了4段，可针对每一段进行过滤调整；
+                  划分区间为[1.1, 3.68, 7.36, >7.36],该区间为固定值，不可修改，此参数为调整算法在该区间的过滤强度；
+                  每个区间对应有一个强度调整阈值，取值范围：[0.0, 1.0]， 0为最强， 1为最弱 -->
+    <param name="denoise_threshold" value="[1.0, 1.0, 1.0, 1.0]" type="yaml" />
+    <!-- 过滤参数: 分别对应nbr、radial_angle_thresh、step_break -->
+    <param name="denoise_parameter" value="[5, 5.0, 0.0001]" type="yaml" />
+    <param name="distance_resolution" value="0.25" type="double" />
+
+    <!-- <rosparam command="load" file="$(find lidar_driver)/launch/params.yaml" /> -->
+	<node name="timoo_ros_driver_node" pkg="timoo_ros_driver" type="timoo_ros_driver_node" output="screen">
+    </node>
+
+	<!-- <group if="$(arg rviz_enable)">
+		<node name="rviz" pkg="rviz" type="rviz" respawn="true"
+				args="-d $(find lidar_driver)/config/display_lidar_points.rviz"/>
+    </group> -->
+
+</launch>
+
